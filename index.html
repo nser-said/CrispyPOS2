@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrispyPOS - نظام إدارة مطاعم متكامل</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍗</text></svg>">
+<style>
+:root {
+  --primary: #d32f2f;
+  --primary-dark: #b71c1c;
+  --primary-light: #ff6659;
+  --accent: #ff8f00;
+  --bg: #f5f5f5;
+  --sidebar: #1a1a2e;
+  --sidebar-hover: #16213e;
+  --card: #ffffff;
+  --text: #212121;
+  --text-light: #757575;
+  --success: #2e7d32;
+  --warning: #f57f17;
+  --danger: #d32f2f;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+.rtl { direction: rtl; text-align: right; }
+.ltr { direction: ltr; text-align: left; }
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: 20px;
+}
+.login-logo {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+.login-title {
+  color: white;
+  font-size: 28px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.login-subtitle {
+  color: #a0aec0;
+  font-size: 14px;
+  margin-bottom: 32px;
+}
+.pin-display {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 16px 32px;
+  font-size: 32px;
+  letter-spacing: 12px;
+  color: white;
+  text-align: center;
+  min-width: 200px;
+  margin-bottom: 24px;
+  font-family: monospace;
+}
+.pin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 80px);
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.pin-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255,255,255,0.15);
+  color: white;
+  font-size: 28px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pin-btn:hover {
+  background: rgba(255,255,255,0.25);
+  transform: scale(1.05);
+}
+.pin-btn:active { transform: scale(0.95); }
+.pin-btn-clear {
+  background: rgba(211,47,47,0.4);
+  font-size: 14px;
+}
+.pin-btn-enter {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+}
+.lang-toggle {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.err-msg {
+  color: #ff6659;
+  font-size: 13px;
+  margin-bottom: 12px;
+  min-height: 20px;
+}
+
+/* Dashboard Layout */
+.dashboard { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 220px;
+  background: var(--sidebar);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.sidebar-logo {
+  color: white;
+  font-size: 20px;
+  font-weight: 800;
+  padding: 12px 8px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #a0aec0;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: right;
+}
+.sidebar-link:hover, .sidebar-link.active {
+  background: var(--sidebar-hover);
+  color: white;
+}
+.sidebar-link.active { background: var(--primary); color: white; }
+.sidebar-spacer { flex: 1; }
+.main-content { flex: 1; overflow-y: auto; }
+.header {
+  background: white;
+  padding: 12px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #e0e0e0;
+}
+.header-title { font-size: 18px; font-weight: 700; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+.header-btn {
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  background: white;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text);
+}
+.content { padding: 20px 24px; }
+
+/* Buttons */
+.btn-p { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; padding: 8px 20px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: 14px; }
+.btn-s { background: white; color: var(--primary); border: 2px solid var(--primary); padding: 8px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 14px; }
+.btn-d { background: linear-gradient(135deg, #d32f2f, #b71c1c); color: white; padding: 8px 20px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: 14px; }
+.btn-sm { padding: 4px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; font-weight: 600; }
+
+/* Cards */
+.card { background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 16px; }
+.cat-pill { padding: 6px 16px; border-radius: 999px; font-size: 13px; border: none; cursor: pointer; font-weight: 500; white-space: nowrap; }
+.cat-pill.active { background: var(--primary); color: white; }
+.cat-pill.inactive { background: white; color: #666; border: 1px solid #ddd; }
+
+/* POS */
+.pos-layout { display: flex; gap: 16px; }
+.pos-products { flex: 1; }
+.pos-products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
+.pos-item { background: white; border: 2px solid transparent; border-radius: 12px; padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.15s; }
+.pos-item:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(211,47,47,0.15); }
+.pos-item:active { transform: scale(0.97); }
+.pos-item .price { color: var(--primary); font-weight: 700; font-size: 16px; margin-top: 4px; }
+.pos-cart { width: 340px; flex-shrink: 0; background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); padding: 16px; display: flex; flex-direction: column; max-height: calc(100vh - 160px); }
+.pos-cart h3 { margin-bottom: 12px; }
+.pos-cart-items { flex: 1; overflow-y: auto; margin-bottom: 12px; }
+.cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+.cart-item-info { flex: 1; }
+.cart-item-qty { display: flex; align-items: center; gap: 6px; margin: 0 8px; }
+.qty-btn { width: 26px; height: 26px; border-radius: 50%; border: 1px solid #ddd; background: white; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+.cart-total { border-top: 2px solid #eee; padding-top: 12px; }
+.cart-total-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 14px; }
+.cart-total-row.final { font-size: 20px; font-weight: 800; color: var(--primary); }
+.order-type-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+.order-type-btn { padding: 6px 16px; border-radius: 8px; border: 1px solid #ddd; background: white; cursor: pointer; font-size: 13px; }
+.order-type-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+/* Kitchen KDS */
+.kds-grid { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 16px; }
+.kds-col { min-width: 300px; }
+.kds-col h3 { margin-bottom: 12px; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.kds-card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; border-right: 4px solid var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.kds-card.urgent { border-right-color: var(--danger); }
+.kds-card h4 { font-size: 18px; margin-bottom: 8px; }
+.kds-card .meta { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+.kds-card .items { font-size: 14px; margin-bottom: 12px; }
+.kds-card .items li { padding: 2px 0; list-style: none; }
+
+/* Tables */
+.tables-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 10px; }
+.table-item { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-weight: 700; font-size: 20px; cursor: pointer; transition: all 0.2s; }
+.table-item.free { background: #e8f5e9; color: #2e7d32; border: 2px solid #a5d6a7; }
+.table-item.occupied { background: #ffebee; color: #c62828; border: 2px solid #ef9a9a; }
+.table-item:hover { transform: scale(1.05); }
+
+/* Orders */
+.order-filters { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+.order-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 12px; }
+.order-card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.order-card h4 { font-size: 16px; margin-bottom: 4px; }
+.order-card .meta { font-size: 12px; color: var(--text-light); margin-bottom: 8px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.badge-pending { background: #fff3e0; color: #e65100; }
+.badge-preparing { background: #e3f2fd; color: #1565c0; }
+.badge-ready { background: #e8f5e9; color: #2e7d32; }
+.badge-completed { background: #f5f5f5; color: #616161; }
+
+/* Reports */
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+.stat-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-align: center; }
+.stat-card .num { font-size: 32px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+.stat-card .lbl { font-size: 13px; color: var(--text-light); }
+
+/* Products */
+.prod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.prod-card { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; gap: 12px; }
+.prod-icon { width: 56px; height: 56px; border-radius: 12px; background: #fff3e0; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+.prod-info { flex: 1; }
+.prod-info h4 { font-size: 15px; }
+.prod-info .cat { font-size: 12px; color: var(--text-light); }
+.prod-info .price { font-size: 18px; font-weight: 700; color: var(--primary); }
+.prod-actions { display: flex; flex-direction: column; gap: 4px; }
+
+/* Inventory */
+.inv-table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.inv-table th, .inv-table td { padding: 10px 14px; text-align: right; font-size: 14px; border-bottom: 1px solid #f0f0f0; }
+.inv-table th { background: #fafafa; font-weight: 600; font-size: 13px; color: var(--text-light); }
+.low-stock { color: var(--danger); font-weight: 600; }
+.ok-stock { color: var(--success); }
+
+/* Settings */
+.setting-card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.setting-card h4 { margin-bottom: 8px; }
+.setting-card p { font-size: 13px; color: var(--text-light); margin-bottom: 12px; }
+
+/* Staff */
+.staff-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+.staff-card { background: white; border-radius: 12px; padding: 20px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+.staff-avatar { width: 56px; height: 56px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+.staff-card h4 { font-size: 15px; }
+.staff-card .role { font-size: 12px; color: var(--text-light); }
+
+.hidden { display: none !important; }
+
+/* Landing / Showcase */
+.landing {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: white;
+}
+.hero {
+  text-align: center;
+  padding: 60px 20px 40px;
+}
+.hero-icon { font-size: 72px; display: block; margin-bottom: 12px; }
+.hero h1 { font-size: 42px; font-weight: 800; margin-bottom: 8px; }
+.hero p { font-size: 16px; color: #a0aec0; max-width: 500px; margin: 0 auto 24px; line-height: 1.6; }
+.hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.hero-btn {
+  padding: 12px 32px;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.hero-btn-primary { background: linear-gradient(135deg, #d32f2f, #b71c1c); color: white; }
+.hero-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(211,47,47,0.4); }
+.hero-btn-secondary { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
+.hero-btn-secondary:hover { background: rgba(255,255,255,0.2); transform: translateY(-2px); }
+.hero-btn-green { background: linear-gradient(135deg, #2e7d32, #1b5e20); color: white; }
+.hero-btn-green:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(46,125,50,0.4); }
+
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+}
+.feature-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 16px;
+  padding: 24px 20px;
+  text-align: center;
+}
+.feature-card .icon { font-size: 36px; margin-bottom: 8px; }
+.feature-card h3 { font-size: 16px; margin-bottom: 4px; }
+.feature-card p { font-size: 13px; color: #a0aec0; line-height: 1.5; }
+
+.preview-bar {
+  display: flex;
+  gap: 12px;
+  max-width: 700px;
+  margin: 0 auto;
+  padding: 0 20px 40px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.preview-item {
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 16px 20px;
+  text-align: center;
+  flex: 1;
+  min-width: 120px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.preview-item .num { font-size: 28px; font-weight: 800; color: var(--primary-light); }
+.preview-item .lbl { font-size: 13px; color: #a0aec0; }
+
+.screenshots {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 20px 50px;
+}
+.screenshots h2 { text-align: center; font-size: 22px; margin-bottom: 20px; }
+.screenshots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+.screenshot-card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 20px 12px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.screenshot-card .big-icon { font-size: 48px; margin-bottom: 8px; }
+.screenshot-card span { font-size: 14px; font-weight: 600; }
+
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: #a0aec0;
+  font-size: 13px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const T = {
+  ar: {
+    appName: "CrispyPOS", tagline: "نظام إدارة مطاعم",
+    login: "تسجيل الدخول", logout: "تسجيل الخروج",
+    pos: "نقطة البيع", orders: "الطلبات", kitchen: "المطبخ",
+    inventory: "المخزون", reports: "التقارير", staff: "الموظفين",
+    settings: "الإعدادات", tables: "الطاولات", menu: "قائمة الطعام",
+    add: "إضافة", edit: "تعديل", delete: "حذف", save: "حفظ",
+    cancel: "إلغاء", search: "بحث", total: "الإجمالي",
+    dinein: "داخل المطعم", takeaway: "توصيل", delivery: "ديليفري",
+    pending: "قيد الانتظار", preparing: "قيد التحضير",
+    ready: "جاهز", completed: "مكتمل", cash: "نقدي", card: "بطاقة",
+    revenue: "الإيرادات", profit: "الأرباح", ordersCount: "عدد الطلبات",
+    bestsellers: "الأكثر مبيعاً", all: "الكل", noProducts: "لا توجد منتجات",
+    enterPin: "أدخل رمز الدخول", wrongPin: "رمز الدخول خطأ",
+    close: "إغلاق", pinLogin: "دخول برمز PIN"
+  },
+  en: {
+    appName: "CrispyPOS", tagline: "Restaurant Management System",
+    login: "Login", logout: "Logout",
+    pos: "POS", orders: "Orders", kitchen: "Kitchen",
+    inventory: "Inventory", reports: "Reports", staff: "Staff",
+    settings: "Settings", tables: "Tables", menu: "Menu",
+    add: "Add", edit: "Edit", delete: "Delete", save: "Save",
+    cancel: "Cancel", search: "Search", total: "Total",
+    dinein: "Dine In", takeaway: "Takeaway", delivery: "Delivery",
+    pending: "Pending", preparing: "Preparing",
+    ready: "Ready", completed: "Completed", cash: "Cash", card: "Card",
+    revenue: "Revenue", profit: "Profit", ordersCount: "Orders",
+    bestsellers: "Best Sellers", all: "All", noProducts: "No products",
+    enterPin: "Enter PIN", wrongPin: "Wrong PIN",
+    close: "Close", pinLogin: "PIN Login"
+  }
+};
+
+const t = (k) => T[curLang][k] || T.en[k] || k;
+let curLang = "ar";
+let curScreen = "landing";
+let pin = "";
+
+const products = [
+  { id: 1, name: "Fried Chicken (8 pcs)", nameAr: "فرخة مقرمشة 8 قطعة", cat: "وجبات", catAr: "وجبات", icon: "🍗", price: 45 },
+  { id: 2, name: "Chicken Burger", nameAr: "برجر دجاج", cat: "برجر", catAr: "برجر", icon: "🍔", price: 20 },
+  { id: 3, name: "French Fries", nameAr: "بطاطس مقلية", cat: "مقبلات", catAr: "مقبلات", icon: "🍟", price: 10 },
+  { id: 4, name: "Coleslaw Salad", nameAr: "سلطة كول سلو", cat: "سلطات", catAr: "سلطات", icon: "🥗", price: 8 },
+  { id: 5, name: "Chicken Wrap", nameAr: "ساندوتش دجاج", cat: "ساندوتشات", catAr: "ساندوتشات", icon: "🌯", price: 18 },
+  { id: 6, name: "Spicy Chicken", nameAr: "دجاج حار", cat: "وجبات", catAr: "وجبات", icon: "🌶️", price: 50 },
+  { id: 7, name: "Cheese Burger", nameAr: "برجر جبنة", cat: "برجر", catAr: "برجر", icon: "🧀", price: 22 },
+  { id: 8, name: "Onion Rings", nameAr: "حلقات بصل", cat: "مقبلات", catAr: "مقبلات", icon: "🧅", price: 12 },
+  { id: 9, name: "Soft Drink", nameAr: "مشروب غازي", cat: "مشروبات", catAr: "مشروبات", icon: "🥤", price: 5 },
+  { id: 10, name: "Water", nameAr: "مياه", cat: "مشروبات", catAr: "مشروبات", icon: "💧", price: 2 }
+];
+
+const categories = [...new Set(products.map(p => p.cat))];
+const staff = [
+  { id: 1, name: "أحمد", nameEn: "Ahmed", role: "مدير", roleEn: "Manager", color: "#d32f2f" },
+  { id: 2, name: "محمد", nameEn: "Mohamed", role: "كاشير", roleEn: "Cashier", color: "#1976d2" },
+  { id: 3, name: "خالد", nameEn: "Khaled", role: "طباخ", roleEn: "Cook", color: "#388e3c" }
+];
+const tables = Array.from({length: 12}, (_, i) => ({ id: i+1, number: i+1, status: i < 4 ? "occupied" : "free" }));
+let cart = [];
+let orderType = "dinein";
+let orderStatus = "pending";
+let filterCat = "";
+
+const orders = [
+  { id: "#1001", table: 3, items: ["🍗 فرخة 8 قطعة ×1", "🍟 بطاطس ×2", "🥤 مشروب ×1"], total: 65, status: "preparing", time: "10:25 AM" },
+  { id: "#1002", table: 7, items: ["🍔 برجر دجاج ×2", "🧅 حلقات بصل ×1", "💧 مياه ×1"], total: 49, status: "ready", time: "10:40 AM" },
+  { id: "#1003", table: "توصيل", items: ["🌯 ساندوتش دجاج ×3", "🥗 سلطة ×2"], total: 70, status: "pending", time: "10:55 AM" }
+];
+
+function toggleLang() {
+  curLang = curLang === "ar" ? "en" : "ar";
+  document.documentElement.lang = curLang;
+  document.documentElement.dir = curLang === "ar" ? "rtl" : "ltr";
+  document.body.className = curLang === "ar" ? "rtl" : "ltr";
+  render();
+}
+
+function render() {
+  if (curScreen === "landing") return document.getElementById("app").innerHTML = renderLanding();
+  document.getElementById("app").innerHTML = curScreen === "login" ? renderLogin() : renderDashboard();
+}
+
+/* ==================== LOGIN ==================== */
+function renderLogin() {
+  return `<div class="login-page ltr">
+    <button class="lang-toggle" onclick="toggleLang()">${curLang === "ar" ? "English" : "العربية"}</button>
+    <div class="login-logo">🍗</div>
+    <div class="login-title">${t("appName")}</div>
+    <div class="login-subtitle">${t("tagline")}</div>
+    <div class="err-msg" id="pinErr"></div>
+    <div class="pin-display" id="pinDisp">${pin.replace(/./g, "●")}</div>
+    <div class="pin-grid">
+      ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="pin-btn" onclick="pinPress(${n})">${n}</button>`).join("")}
+      <button class="pin-btn pin-btn-clear" onclick="pinClear()">C</button>
+      <button class="pin-btn" onclick="pinPress(0)">0</button>
+      <button class="pin-btn pin-btn-enter" onclick="pinEnter()">✓</button>
+    </div>
+    <div style="color:rgba(255,255,255,0.3);font-size:12px">Demo: أي 4 أرقام</div>
+  </div>`;
+}
+
+function pinPress(n) {
+  if (pin.length < 4) { pin += n; document.getElementById("pinDisp").textContent = pin.replace(/./g, "●"); document.getElementById("pinErr").textContent = ""; }
+}
+function pinClear() { pin = ""; document.getElementById("pinDisp").textContent = ""; document.getElementById("pinErr").textContent = ""; }
+function pinEnter() {
+  if (pin.length === 4) { curScreen = "pos"; pin = ""; render(); }
+  else document.getElementById("pinErr").textContent = t("wrongPin");
+}
+
+/* ==================== DASHBOARD ==================== */
+function renderDashboard() {
+  return `<div class="dashboard ${curLang === "ar" ? "rtl" : "ltr"}">
+    <div class="sidebar">
+      <div class="sidebar-logo">🍗 ${t("appName")}</div>
+      ${[
+        { id: "pos", icon: "🛒", label: t("pos") },
+        { id: "orders", icon: "📋", label: t("orders") },
+        { id: "kitchen", icon: "👨‍🍳", label: t("kitchen") },
+        { id: "products", icon: "📦", label: t("menu") },
+        { id: "inventory", icon: "📊", label: t("inventory") },
+        { id: "reports", icon: "📈", label: t("reports") },
+        { id: "staff", icon: "👥", label: t("staff") },
+        { id: "tables", icon: "🪑", label: t("tables") },
+        { id: "settings", icon: "⚙️", label: t("settings") }
+      ].map(s => `<button class="sidebar-link ${curScreen === s.id ? 'active' : ''}" onclick="navigate('${s.id}')">${s.icon} ${s.label}</button>`).join("")}
+      <div class="sidebar-spacer"></div>
+      <button class="sidebar-link" onclick="navigate('login')">🚪 ${t("logout")}</button>
+    </div>
+    <div class="main-content">
+      <div class="header">
+        <span class="header-title">${pageTitle()}</span>
+        <div class="header-actions">
+          <button class="header-btn" onclick="toggleLang()">${curLang === "ar" ? "English" : "العربية"}</button>
+        </div>
+      </div>
+      <div class="content">${pageContent()}</div>
+    </div>
+  </div>`;
+}
+
+function navigate(screen) { curScreen = screen; cart = []; render(); }
+function pageTitle() { const m = { pos: t("pos"), orders: t("orders"), kitchen: t("kitchen"), products: t("menu"), inventory: t("inventory"), reports: t("reports"), staff: t("staff"), tables: t("tables"), settings: t("settings") }; return m[curScreen] || ""; }
+
+function pageContent() {
+  switch(curScreen) {
+    case "pos": return renderPOS();
+    case "orders": return renderOrders();
+    case "kitchen": return renderKitchen();
+    case "products": return renderProducts();
+    case "inventory": return renderInventory();
+    case "reports": return renderReports();
+    case "staff": return renderStaff();
+    case "tables": return renderTables();
+    case "settings": return renderSettings();
+    default: return "";
+  }
+}
+
+/* ==================== POS ==================== */
+function renderPOS() {
+  const cats = categories;
+  const filtered = filterCat ? products.filter(p => p.cat === filterCat) : products;
+  const cartTotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+
+  return `<div class="pos-layout">
+    <div class="pos-products">
+      <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap">
+        <button class="cat-pill ${!filterCat ? 'active' : 'inactive'}" onclick="filterCat='';render()">${t("all")}</button>
+        ${cats.map(c => `<button class="cat-pill ${filterCat === c ? 'active' : 'inactive'}" onclick="filterCat='${c}';render()">${c}</button>`).join("")}
+      </div>
+      <div class="pos-products-grid">
+        ${filtered.map(p => `<div class="pos-item" onclick="addToCart(${p.id})">
+          <div style="font-size:32px;margin-bottom:4px">${p.icon}</div>
+          <div style="font-weight:600;font-size:13px">${curLang === "ar" ? p.nameAr : p.name}</div>
+          <div class="price">${p.price} ${curLang === "ar" ? "ر.س" : "SAR"}</div>
+        </div>`).join("")}
+        ${filtered.length === 0 ? `<div style="grid-column:1/-1;text-align:center;color:#999;padding:40px">${t("noProducts")}</div>` : ""}
+      </div>
+    </div>
+    <div class="pos-cart">
+      <h3>🛒 ${t("orders")}</h3>
+      <div class="order-type-bar">
+        ${["dinein","takeaway","delivery"].map(tp =>
+          `<button class="order-type-btn ${orderType === tp ? 'active' : ''}" onclick="orderType='${tp}';render()">${t(tp)}</button>`
+        ).join("")}
+      </div>
+      <div class="pos-cart-items">
+        ${cart.length === 0 ? `<div style="color:#999;text-align:center;padding:20px;font-size:13px">${curLang === "ar" ? "السلة فارغة" : "Cart is empty"}</div>` : ""}
+        ${cart.map((item, idx) => {
+          const p = products.find(x => x.id === item.id);
+          return `<div class="cart-item">
+            <div class="cart-item-info">${p.icon} ${curLang === "ar" ? p.nameAr : p.name}</div>
+            <div class="cart-item-qty">
+              <button class="qty-btn" onclick="cartQty(${idx},-1)">−</button>
+              <span style="min-width:20px;text-align:center;font-weight:700">${item.qty}</span>
+              <button class="qty-btn" onclick="cartQty(${idx},1)">+</button>
+            </div>
+            <span style="font-weight:600;min-width:60px;text-align:left">${(item.price * item.qty).toFixed(2)}</span>
+          </div>`;
+        }).join("")}
+      </div>
+      <div class="cart-total">
+        <div class="cart-total-row"><span>${t("total")}</span><span>${cartTotal.toFixed(2)} ${curLang === "ar" ? "ر.س" : "SAR"}</span></div>
+        <div class="cart-total-row final"><span>${t("total")}</span><span>${cartTotal.toFixed(2)} ${curLang === "ar" ? "ر.س" : "SAR"}</span></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn-s" style="flex:1" onclick="if(cart.length){cart=[];render()}">${t("cancel")}</button>
+        <button class="btn-p" style="flex:2" onclick="if(cart.length){alert('${curLang === "ar" ? "تم إرسال الطلب للمطبخ!" : "Order sent to kitchen!"}');cart=[];render()}">${t("save")}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function addToCart(id) {
+  const exist = cart.find(i => i.id === id);
+  if (exist) exist.qty++;
+  else cart.push({ id, qty: 1, price: products.find(p => p.id === id).price });
+  render();
+}
+function cartQty(idx, delta) {
+  cart[idx].qty += delta;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  render();
+}
+
+/* ==================== KITCHEN ==================== */
+function renderKitchen() {
+  const cols = ["pending", "preparing", "ready"];
+  const icons = { pending: "⏳", preparing: "👨‍🍳", ready: "✅" };
+  const labels = { pending: t("pending"), preparing: t("preparing"), ready: t("ready") };
+
+  return `<div style="margin-bottom:12px;font-size:13px;color:var(--text-light)">
+    ${curLang === "ar" ? "🔄 التحديث تلقائياً كل 5 ثواني" : "🔄 Auto-refresh every 5 seconds"}
+  </div>
+  <div class="kds-grid">
+    ${cols.map(st => `
+      <div class="kds-col">
+        <h3>${icons[st]} ${labels[st]} <span class="badge badge-${st === "pending" ? "warning" : st === "preparing" ? "info" : "success"}">${orders.filter(o => o.status === st).length}</span></h3>
+        ${orders.filter(o => o.status === st).map(o => `
+          <div class="kds-card ${st === "pending" && orders.filter(x => x.status === "pending").length > 0 ? "urgent" : ""}">
+            <h4>${o.id}</h4>
+            <div class="meta">🪑 ${o.table} | ${o.time}</div>
+            <ul class="items">${o.items.map(i => `<li>• ${i}</li>`).join("")}</ul>
+            <div style="display:flex;gap:6px">
+              ${st === "pending" ? `<button class="btn-sm" style="background:#1976d2;color:white" onclick="orderStatusMove('${o.id}','preparing')">${t("preparing")}</button>` : ""}
+              ${st === "preparing" ? `<button class="btn-sm" style="background:#2e7d32;color:white" onclick="orderStatusMove('${o.id}','ready')">${t("ready")}</button>` : ""}
+              ${st === "ready" ? `<button class="btn-sm" style="background:#616161;color:white" onclick="orderStatusMove('${o.id}','completed')">${t("completed")}</button>` : ""}
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+function orderStatusMove(id, status) {
+  const o = orders.find(x => x.id === id);
+  if (o) { o.status = status; render(); }
+}
+
+/* ==================== ORDERS ==================== */
+function renderOrders() {
+  const statuses = ["all", "pending", "preparing", "ready", "completed"];
+  return `<div class="order-filters">
+    ${statuses.map(s => `<button class="cat-pill ${orderStatus === s ? 'active' : 'inactive'}" onclick="orderStatus='${s}';render()">${s === "all" ? t("all") : t(s)}</button>`).join("")}
+  </div>
+  <div class="order-list">
+    ${orders.filter(o => orderStatus === "all" || o.status === orderStatus).map(o => `
+      <div class="order-card">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h4>${o.id}</h4>
+          <span class="badge badge-${o.status}">${t(o.status)}</span>
+        </div>
+        <div class="meta">🪑 ${o.table} | ${o.time}</div>
+        <ul style="margin:8px 0;padding-right:16px;font-size:14px">${o.items.map(i => `<li>${i}</li>`).join("")}</ul>
+        <div style="font-weight:700;color:var(--primary);font-size:18px">${o.total} ${curLang === "ar" ? "ر.س" : "SAR"}</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          ${o.status === "pending" ? `<button class="btn-sm" style="background:#1976d2;color:white" onclick="orderStatusMove('${o.id}','preparing')">${t("preparing")}</button>` : ""}
+          ${o.status === "preparing" ? `<button class="btn-sm" style="background:#2e7d32;color:white" onclick="orderStatusMove('${o.id}','ready')">${t("ready")}</button>` : ""}
+          ${o.status === "ready" ? `<button class="btn-sm" style="background:#616161;color:white" onclick="orderStatusMove('${o.id}','completed')">${t("completed")}</button>` : ""}
+        </div>
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+/* ==================== PRODUCTS ==================== */
+function renderProducts() {
+  const cats = categories;
+  const filtered = filterCat ? products.filter(p => p.cat === filterCat) : products;
+  return `<div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="cat-pill ${!filterCat ? 'active' : 'inactive'}" onclick="filterCat='';render()">${t("all")}</button>
+    ${cats.map(c => `<button class="cat-pill ${filterCat === c ? 'active' : 'inactive'}" onclick="filterCat='${c}';render()">${c}</button>`).join("")}
+  </div>
+  <div class="prod-grid">
+    ${filtered.map(p => `
+      <div class="prod-card">
+        <div class="prod-icon">${p.icon}</div>
+        <div class="prod-info">
+          <h4>${curLang === "ar" ? p.nameAr : p.name}</h4>
+          <div class="cat">${curLang === "ar" ? p.catAr : p.cat}</div>
+          <div class="price">${p.price} ${curLang === "ar" ? "ر.س" : "SAR"}</div>
+        </div>
+        <div class="prod-actions">
+          <button class="btn-sm" style="background:#1976d2;color:white">${t("edit")}</button>
+          <button class="btn-sm" style="background:#d32f2f;color:white">${t("delete")}</button>
+        </div>
+      </div>
+    `).join("")}
+    ${filtered.length === 0 ? `<div style="grid-column:1/-1;text-align:center;color:#999;padding:40px">${t("noProducts")}</div>` : ""}
+  </div>`;
+}
+
+/* ==================== INVENTORY ==================== */
+function renderInventory() {
+  return `<div style="overflow-x:auto">
+    <table class="inv-table">
+      <thead><tr>
+        <th>${curLang === "ar" ? "المنتج" : "Product"}</th>
+        <th>${curLang === "ar" ? "الكمية" : "Quantity"}</th>
+        <th>${curLang === "ar" ? "الوحدة" : "Unit"}</th>
+        <th>${curLang === "ar" ? "الحد الأدنى" : "Min Stock"}</th>
+        <th>${curLang === "ar" ? "الحالة" : "Status"}</th>
+      </tr></thead>
+      <tbody>
+        ${products.map(p => {
+          const min = Math.floor(Math.random() * 15) + 5;
+          const qty = Math.floor(Math.random() * 30);
+          const low = qty < min;
+          return `<tr>
+            <td>${p.icon} ${curLang === "ar" ? p.nameAr : p.name}</td>
+            <td>${qty}</td>
+            <td>${curLang === "ar" ? "قطعة" : "piece"}</td>
+            <td>${min}</td>
+            <td class="${low ? 'low-stock' : 'ok-stock'}">${low ? (curLang === "ar" ? "⚠️ منخفض" : "⚠️ Low Stock") : (curLang === "ar" ? "✓ متوفر" : "✓ In Stock")}</td>
+          </tr>`;
+        }).join("")}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+/* ==================== REPORTS ==================== */
+function renderReports() {
+  return `<div class="stat-cards">
+    <div class="stat-card"><div class="lbl">${t("revenue")}</div><div class="num">2,450 ${curLang === "ar" ? "ر.س" : "SAR"}</div></div>
+    <div class="stat-card"><div class="lbl">${t("profit")}</div><div class="num">980 ${curLang === "ar" ? "ر.س" : "SAR"}</div></div>
+    <div class="stat-card"><div class="lbl">${t("ordersCount")}</div><div class="num">42</div></div>
+    <div class="stat-card"><div class="lbl">${curLang === "ar" ? "متوسط الطلب" : "Avg Order"}</div><div class="num">58 ${curLang === "ar" ? "ر.س" : "SAR"}</div></div>
+  </div>
+  <div class="card">
+    <h4 style="margin-bottom:12px">🏆 ${t("bestsellers")}</h4>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${[
+        { name: "🍗 " + (curLang === "ar" ? "فرخة 8 قطعة" : "Fried Chicken 8pc"), count: 28 },
+        { name: "🍟 " + (curLang === "ar" ? "بطاطس مقلية" : "French Fries"), count: 22 },
+        { name: "🥤 " + (curLang === "ar" ? "مشروب غازي" : "Soft Drink"), count: 19 },
+        { name: "🍔 " + (curLang === "ar" ? "برجر دجاج" : "Chicken Burger"), count: 15 }
+      ].map((item, i) => `
+        <div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0f0f0">
+          <div style="width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${i+1}</div>
+          <span style="flex:1">${item.name}</span>
+          <span style="font-weight:600;color:var(--primary)">${item.count}</span>
+        </div>
+      `).join("")}
+    </div>
+  </div>`;
+}
+
+/* ==================== STAFF ==================== */
+function renderStaff() {
+  return `<div class="staff-grid">
+    ${staff.map(s => `
+      <div class="staff-card">
+        <div class="staff-avatar" style="background:${s.color}22;color:${s.color}">${s.name.charAt(0)}</div>
+        <h4>${curLang === "ar" ? s.name : s.nameEn}</h4>
+        <div class="role">${curLang === "ar" ? s.role : s.roleEn}</div>
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+/* ==================== TABLES ==================== */
+function renderTables() {
+  return `<div class="tables-grid">
+    ${tables.map(t => `
+      <div class="table-item ${t.status}">
+        ${t.number}
+      </div>
+    `).join("")}
+  </div>`;
+}
+
+/* ==================== SETTINGS ==================== */
+function renderSettings() {
+  return `<div class="setting-card">
+    <h4>${curLang === "ar" ? "🌐 اللغة" : "🌐 Language"}</h4>
+    <p>${curLang === "ar" ? "تغيير لغة الواجهة" : "Change interface language"}</p>
+    <button class="btn-s" onclick="toggleLang()">${curLang === "ar" ? "English" : "العربية"}</button>
+  </div>
+  <div class="setting-card">
+    <h4>📥 ${curLang === "ar" ? "استيراد CSV" : "CSV Import"}</h4>
+    <p>${curLang === "ar" ? "استيراد المنتجات والتصنيفات من ملف CSV" : "Import products and categories from CSV file"}</p>
+    <input type="file" accept=".csv" style="font-size:13px">
+  </div>
+  <div class="setting-card">
+    <h4>📤 ${curLang === "ar" ? "تصدير CSV" : "CSV Export"}</h4>
+    <p>${curLang === "ar" ? "تصدير البيانات إلى ملف CSV" : "Export data to CSV file"}</p>
+    <button class="btn-p">${t("export")}</button>
+  </div>
+  <div class="setting-card">
+    <h4>⚠️ ${curLang === "ar" ? "إعادة ضبط" : "Factory Reset"}</h4>
+    <p>${curLang === "ar" ? "حذف جميع البيانات (تنبيه: هذا لا يمكن التراجع عنه)" : "Delete all data (warning: this cannot be undone)"}</p>
+    <button class="btn-d">${t("reset")}</button>
+  </div>`;
+}
+
+function renderLanding() {
+  return `<div class="landing">
+    <div style="text-align:left;padding:16px 20px">
+      <button class="hero-btn hero-btn-secondary" onclick="toggleLang()" style="font-size:13px;padding:6px 14px">${curLang === "ar" ? "English" : "العربية"}</button>
+    </div>
+
+    <div class="hero">
+      <span class="hero-icon">🍗</span>
+      <h1>CrispyPOS</h1>
+      <p>${curLang === "ar" ? "نظام متكامل لإدارة المطاعم — نقاط بيع، مطبخ، مخزون، تقارير، موظفين وطاولات. يدعم العربية والإنجليزية." : "Complete restaurant management system — POS, Kitchen Display, Inventory, Reports, Staff & Tables. Supports Arabic & English."}</p>
+      <div class="hero-btns">
+        <button class="hero-btn hero-btn-primary" onclick="curScreen='login';render()">${curLang === "ar" ? "🚀 جرب الديمو مباشرة" : "🚀 Try Live Demo"}</button>
+        <a class="hero-btn hero-btn-green" href="https://github.com/nser-said/crispypos/releases/download/v1.0.0/CrispyPOS-Portable.zip" download>⬇️ ${curLang === "ar" ? "تحميل نسخة Desktop" : "Download Desktop App"} (650 MB)</a>
+      </div>
+      <div style="max-width:600px;margin:40px auto 32px;background:rgba(255,255,255,0.05);border-radius:16px;padding:20px 24px;border:1px solid rgba(255,255,255,0.08);text-align:right;font-size:14px;line-height:1.8">
+        <div style="font-weight:700;margin-bottom:4px">🚀 ${curLang === "ar" ? "جرب الديمو المباشر:" : "Try Live Demo:"}</div>
+        <div style="color:#a0aec0;margin-bottom:12px">${curLang === "ar" ? "نفس واجهات تطبيق Desktop بالضبط — POS، مطبخ، مخزون، تقارير، موظفين وطاولات. جربه من المتصفح مباشرة بدون تحميل." : "Same as the Desktop app — POS, Kitchen, Inventory, Reports, Staff & Tables. Try it in your browser, no download needed."}</div>
+        <div style="font-weight:700;margin-bottom:4px">📦 ${curLang === "ar" ? "نسخة Desktop (بعد التحميل):" : "Desktop App (after download):"}</div>
+        <div style="color:#a0aec0">${curLang === "ar" ? "1. فك ضغط CrispyPOS-Portable.zip\n2. افتح مجلد win-unpacked\n3. شغّل CrispyPOS.exe\n4. أول تشغيل — أنشئ حساب المدير (الاسم + PIN)\n5. ابدأ استعمال النظام" : "1. Extract CrispyPOS-Portable.zip\n2. Open win-unpacked folder\n3. Run CrispyPOS.exe\n4. First launch — create admin account (name + PIN)\n5. Start using the system"}</div>
+      </div>
+    </div>
+
+    <div class="preview-bar">
+      <div class="preview-item"><div class="num">10+</div><div class="lbl">${curLang === "ar" ? "واجهات" : "Screens"}</div></div>
+      <div class="preview-item"><div class="num">16</div><div class="lbl">${curLang === "ar" ? "جداول قاعدة بيانات" : "Database Tables"}</div></div>
+      <div class="preview-item"><div class="num">2</div><div class="lbl">${curLang === "ar" ? "لغات" : "Languages"}</div></div>
+      <div class="preview-item"><div class="num">100%</div><div class="lbl">${curLang === "ar" ? "مجاني" : "Free"}</div></div>
+    </div>
+
+    <div class="features">
+      <div class="feature-card"><div class="icon">🛒</div><h3>POS</h3><p>${curLang === "ar" ? "نقطة بيع كاملة مع سلة، إضافات، وطرق دفع" : "Full POS with cart, modifiers & payment"}</p></div>
+      <div class="feature-card"><div class="icon">👨‍🍳</div><h3>${curLang === "ar" ? "المطبخ" : "Kitchen"}</h3><p>${curLang === "ar" ? "شاشة مطبخ بالتحديث التلقائي للطلبات" : "Kitchen display with auto-refresh"}</p></div>
+      <div class="feature-card"><div class="icon">📦</div><h3>${curLang === "ar" ? "المنتجات" : "Products"}</h3><p>${curLang === "ar" ? "إضافة وتعديل المنتجات مع التصنيفات" : "Manage products with categories"}</p></div>
+      <div class="feature-card"><div class="icon">📊</div><h3>${curLang === "ar" ? "المخزون" : "Inventory"}</h3><p>${curLang === "ar" ? "تتبع المخزون مع تنبيهات النفاد" : "Stock tracking with low-stock alerts"}</p></div>
+      <div class="feature-card"><div class="icon">📈</div><h3>${curLang === "ar" ? "التقارير" : "Reports"}</h3><p>${curLang === "ar" ? "تقارير مبيعات وأرباح وأكثر المبيعات" : "Sales, profit & best-sellers reports"}</p></div>
+      <div class="feature-card"><div class="icon">👥</div><h3>${curLang === "ar" ? "الموظفين" : "Staff"}</h3><p>${curLang === "ar" ? "إدارة الموظفين بأدوار مختلفة" : "Staff management with roles"}</p></div>
+      <div class="feature-card"><div class="icon">🪑</div><h3>${curLang === "ar" ? "الطاولات" : "Tables"}</h3><p>${curLang === "ar" ? "إدارة الطاولات ومعرفة حالتها" : "Table management & status"}</p></div>
+      <div class="feature-card"><div class="icon">🌐</div><h3>${curLang === "ar" ? "اللغات" : "Languages"}</h3><p>${curLang === "ar" ? "واجهة عربية/إنجليزية بالكامل" : "Full Arabic/English interface"}</p></div>
+    </div>
+
+    <div class="screenshots">
+      <h2>${curLang === "ar" ? "📱 واجهات النظام" : "📱 App Screens"}</h2>
+      <div class="screenshots-grid">
+        <div class="screenshot-card"><div class="big-icon">🔐</div><span>${curLang === "ar" ? "تسجيل الدخول" : "Login"}</span></div>
+        <div class="screenshot-card"><div class="big-icon">🛒</div><span>POS</span></div>
+        <div class="screenshot-card"><div class="big-icon">📋</div><span>${curLang === "ar" ? "الطلبات" : "Orders"}</span></div>
+        <div class="screenshot-card"><div class="big-icon">👨‍🍳</div><span>${curLang === "ar" ? "المطبخ" : "Kitchen"}</span></div>
+        <div class="screenshot-card"><div class="big-icon">📦</div><span>${curLang === "ar" ? "المنتجات" : "Products"}</span></div>
+        <div class="screenshot-card"><div class="big-icon">📊</div><span>${curLang === "ar" ? "المخزون" : "Inventory"}</span></div>
+        <div class="screenshot-card"><div class="big-icon">📈</div><span>${curLang === "ar" ? "التقارير" : "Reports"}</span></div>
+        <div class="screenshot-card"><div class="big-icon">👥</div><span>${curLang === "ar" ? "الموظفين" : "Staff"}</span></div>
+        <div class="screenshot-card"><div class="big-icon">🪑</div><span>${curLang === "ar" ? "الطاولات" : "Tables"}</span></div>
+        <div class="screenshot-card"><div class="big-icon">⚙️</div><span>${curLang === "ar" ? "الإعدادات" : "Settings"}</span></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      CrispyPOS &copy; 2026 — ${curLang === "ar" ? "نظام إدارة مطاعم متكامل" : "Complete Restaurant Management System"}
+    </div>
+  </div>`;
+}
+
+render();
+</script>
+</body>
+</html>
